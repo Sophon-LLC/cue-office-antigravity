@@ -8,7 +8,7 @@ Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xls
 
 ## What's Included
 
-- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.5.0, 10 read-only tools + 4 resources + 5 prompts):**
+- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.6.0, 10 read-only tools + 4 resources + 5 prompts):**
   - `verify_ooxml_quality` — Deterministic Excel formula-graph & deliverable quality gate (10 OASIS SARIF 2.1.0 rules `SOPHON-VERIFY-001..010`: circular reference DFS cycles, missing `<v>` caches, dangling sheet refs, R1C1 hardcoded-plug overrides, volatile functions, unresolved template placeholders, broken Word bookmarks with `<w:del>`/`<w:vanish>` fencing, heading skips, ragged tables, slide density).
   - `audit_ooxml_locally` — Outbound leak & security audit (VBA/XLM/ActiveX macros, Word/Excel DDE & `WEBSERVICE` formulas, external tracking beacons, XXE, Zip-Slip, duplicate ZIP shadowing, unaccepted tracked deletions, vanished text, `veryHidden` sheets, hidden slides, speaker notes, residual metadata, and invisible Unicode prompt injections).
   - `inspect_ooxml_context` — Token-budgeted Progressive OOXML Context (`L0` Manifest → `L1` Outline/Schema → `L2` Anchor Slice) with untrusted-data isolation and hidden-content fencing.
@@ -18,7 +18,7 @@ Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xls
   - `open_cue_office_inspector` — Zero-argument entrypoint launching the interactive **Cue Office Inspector** MCP App (`ui://cue-office/inspector.html`).
   - Open MIT/CC0 benchmark catalogs (`search_voice_agent_benchmarks`, `get_voice_benchmark_by_id`, `list_pdf_ooxml_fixtures`).
 - **6 Focused Agent Skills:** `ooxml-quality-gate`, `ooxml-leak-audit`, `ooxml-progressive-context`, `ooxml-semantic-diff`, `pdf-redaction-audit`, and `unicode-invisible-scanner`.
-- **Interactive SEP-1865 MCP App UI (`ui://cue-office/inspector.html`):** Zero external network requests (`default-src 'none'`), zero `innerHTML`, light/dark host-theme adaptive.
+- **Interactive SEP-1865 MCP App Workbench (`ui://cue-office/inspector.html`):** Full interactive workbench with 4 1-click live demos, local `.docx`/`.xlsx`/`.pptx`/`.pdf` dropzone + dual-file L3 Diff picker, L0→L1→L2 anchor drill-down, live invisible Unicode scanner, zero external network requests (`default-src 'none'`), zero `innerHTML`, zero `eval`/direct or aliased `Function` constructor, and light/dark host-theme adaptation.
 
 ## Installation
 
