@@ -9,9 +9,10 @@ Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xls
 
 ## What's Included
 
-- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.7.0, 11 read-only tools + 4 resources + 6 prompts):**
+- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.8.0, 12 read-only tools + 4 resources + 7 prompts):**
   - `verify_ooxml_quality` — Deterministic Excel formula-graph & deliverable quality gate (14 OASIS SARIF 2.1.0 rules `SOPHON-VERIFY-001..014`: circular reference DFS cycles, missing `<v>` caches, dangling sheet refs, R1C1 hardcoded-plug overrides, volatile functions, broken `<definedNames>` & redacted external workbook links, unresolved template placeholders, broken Word bookmarks & `REF`/`PAGEREF` fields with `<w:del>`/`<w:vanish>` fencing, duplicate quoted Defined Terms, heading skips, ragged tables, PPTX WCAG alt-text, `<10pt` micro-text, `>3` Latin font families, broken slide-jump links, and slide density).
   - `trace_ooxml_lineage` — Multi-hop deterministic OOXML Lineage & Impact Tracer (Excel cell & `<definedName>` upstream precedents, downstream impact blast radius & cross-sheet graph; Word defined terms, cross-references & footnotes/endnotes; PowerPoint slide-jump graph, accessibility & font hygiene).
+  - `reconcile_ooxml_numbers` — Cross-document OOXML Numeric, Chart & KPI Reconciler (`SOPHON-RECONCILE-001..003`) reconciling currency figures, percentages, basis points, tables, and embedded `<c:chart>` series between a source model (`.xlsx`/`.docx`/`.pptx`) and a target executive deck or memo (`.pptx`/`.docx`/`.xlsx`) offline.
   - `audit_ooxml_locally` — Outbound leak & security audit (VBA/XLM/ActiveX macros, Word/Excel DDE & `WEBSERVICE` formulas, external tracking beacons, XXE, Zip-Slip, duplicate ZIP shadowing, unaccepted tracked deletions, vanished text, `veryHidden` sheets, hidden slides, speaker notes, residual metadata, and invisible Unicode prompt injections).
   - `inspect_ooxml_context` — Token-budgeted Progressive OOXML Context (`L0` Manifest → `L1` Outline/Schema → `L2` Anchor Slice) with untrusted-data isolation and hidden-content fencing.
   - `diff_ooxml_documents` — `L3` Structural & Semantic Revision Diff flagging silent Excel formula-to-hardcoded overrides, introduced `#REF!` errors, clause/table redlines, slide edits, and `security_delta` risk escalations.
@@ -19,8 +20,8 @@ Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xls
   - `scan_invisible_unicode` — Zero-width, Bidi Trojan Source, and `U+E0000` Unicode Tag prompt-injection scanner & decoder.
   - `open_cue_office_inspector` — Zero-argument entrypoint launching the interactive **Cue Office Inspector** MCP App (`ui://cue-office/inspector.html`).
   - Open MIT/CC0 benchmark catalogs (`search_voice_agent_benchmarks`, `get_voice_benchmark_by_id`, `list_pdf_ooxml_fixtures`).
-- **7 Focused Agent Skills:** `ooxml-quality-gate`, `ooxml-lineage-tracer`, `ooxml-leak-audit`, `ooxml-progressive-context`, `ooxml-semantic-diff`, `pdf-redaction-audit`, and `unicode-invisible-scanner`.
-- **Interactive SEP-1865 MCP App Workbench (`ui://cue-office/inspector.html`):** Full interactive workbench with 5 1-click live demos (incl. interactive click-to-trace Excel EBITDA -> NetIncome lineage), local `.docx`/`.xlsx`/`.pptx`/`.pdf` dropzone + dual-file L3 Diff picker, L0→L1→L2 anchor drill-down, live invisible Unicode scanner, zero external network requests (`default-src 'none'`), zero `innerHTML`, zero `eval`/direct or aliased `Function` constructor, and light/dark host-theme adaptation.
+- **8 Focused Agent Skills:** `ooxml-quality-gate`, `ooxml-lineage-tracer`, `ooxml-number-reconcile`, `ooxml-leak-audit`, `ooxml-progressive-context`, `ooxml-semantic-diff`, `pdf-redaction-audit`, and `unicode-invisible-scanner`.
+- **Interactive SEP-1865 MCP App Workbench (`ui://cue-office/inspector.html`):** Full interactive workbench with 6 1-click live demos (incl. *Reconcile Model -> Board Deck* with embedded chart drift + interactive click-to-trace Excel EBITDA -> NetIncome lineage), local `.docx`/`.xlsx`/`.pptx`/`.pdf` dropzone + dual-file L3 Diff & Cross-Document Reconcile pickers, L0→L1→L2 anchor drill-down, live invisible Unicode scanner, zero external network requests (`default-src 'none'`), zero `innerHTML`, zero `eval`/direct or aliased `Function` constructor, and light/dark host-theme adaptation.
 
 ## Installation
 

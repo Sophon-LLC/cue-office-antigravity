@@ -12,6 +12,9 @@
         "trace_ooxml_lineage": {
           "eager": true
         },
+        "reconcile_ooxml_numbers": {
+          "eager": true
+        },
         "audit_ooxml_locally": {
           "eager": true
         },
