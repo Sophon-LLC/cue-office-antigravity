@@ -9,6 +9,9 @@
         "verify_ooxml_quality": {
           "eager": true
         },
+        "trace_ooxml_lineage": {
+          "eager": true
+        },
         "audit_ooxml_locally": {
           "eager": true
         },
