@@ -1,0 +1,40 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cue-office",
+  "displayName": "Cue Office",
+  "version": "1.5.0",
+  "description": "Audit and verify Word (.docx), Excel (.xlsx), PowerPoint (.pptx), and PDF files locally with zero uploads: Excel formula-graph & circular-reference quality gate, L0-L2 progressive document context, L3 semantic revision diff, outbound leak & macro/DDE/beacon audit, fake PDF redaction checker, and an interactive Inspector UI.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Audit this Excel workbook, Word contract, or PDF locally for hidden leaks, macros, tracked deletions, fake redactions, and formula errors before I share it",
+    "Verify my financial model (.xlsx) for circular references, missing cached formula values, dangling sheet refs, and hardcoded formula overrides",
+    "Compare these two revisions of my Word or Excel file semantically (L3 diff) and flag any formula overrides or newly introduced security risks"
+  ],
+  "author": {
+    "name": "Sophon LLC",
+    "email": "feedback@sophoninc.com",
+    "url": "https://cueoffice.ai"
+  },
+  "homepage": "https://cueoffice.ai/docs/mcp",
+  "repository": "https://github.com/Sophon-LLC/cue-office-antigravity",
+  "license": "MIT",
+  "keywords": [
+    "office",
+    "word",
+    "excel",
+    "powerpoint",
+    "docx",
+    "xlsx",
+    "pptx",
+    "pdf",
+    "redaction",
+    "spreadsheet",
+    "formula",
+    "ooxml",
+    "document-audit",
+    "diff",
+    "security",
+    "mcp",
+    "cue-office"
+  ]
+}

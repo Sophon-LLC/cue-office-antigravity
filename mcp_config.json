@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "cue-office": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/sophon-mcp-server.mjs"
+      ],
+      "tools": {
+        "verify_ooxml_quality": {
+          "eager": true
+        },
+        "audit_ooxml_locally": {
+          "eager": true
+        },
+        "inspect_ooxml_context": {
+          "eager": true
+        },
+        "diff_ooxml_documents": {
+          "eager": true
+        },
+        "audit_pdf_bytes_locally": {
+          "eager": true
+        },
+        "open_cue_office_inspector": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

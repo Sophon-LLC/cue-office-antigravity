@@ -1,0 +1,44 @@
+# Cue Office Plugin for Google Antigravity
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Official MIT plugin by [Sophon LLC](https://sophoninc.com/) ([Cue Office](https://cueoffice.ai/)) for **Google Antigravity** (App, CLI, and IDE).
+
+Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xlsx`)**, **PowerPoint (`.pptx`)**, and **PDF (`.pdf`)** files **100% locally with zero uploads**, complete with a native **SEP-1865 MCP App** interactive inspector UI in chat, the side pane, and the left sidebar.
+
+## What's Included
+
+- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.5.0, 10 read-only tools + 4 resources + 5 prompts):**
+  - `verify_ooxml_quality` — Deterministic Excel formula-graph & deliverable quality gate (10 OASIS SARIF 2.1.0 rules `SOPHON-VERIFY-001..010`: circular reference DFS cycles, missing `<v>` caches, dangling sheet refs, R1C1 hardcoded-plug overrides, volatile functions, unresolved template placeholders, broken Word bookmarks with `<w:del>`/`<w:vanish>` fencing, heading skips, ragged tables, slide density).
+  - `audit_ooxml_locally` — Outbound leak & security audit (VBA/XLM/ActiveX macros, Word/Excel DDE & `WEBSERVICE` formulas, external tracking beacons, XXE, Zip-Slip, duplicate ZIP shadowing, unaccepted tracked deletions, vanished text, `veryHidden` sheets, hidden slides, speaker notes, residual metadata, and invisible Unicode prompt injections).
+  - `inspect_ooxml_context` — Token-budgeted Progressive OOXML Context (`L0` Manifest → `L1` Outline/Schema → `L2` Anchor Slice) with untrusted-data isolation and hidden-content fencing.
+  - `diff_ooxml_documents` — `L3` Structural & Semantic Revision Diff flagging silent Excel formula-to-hardcoded overrides, introduced `#REF!` errors, clause/table redlines, slide edits, and `security_delta` risk escalations.
+  - `audit_pdf_bytes_locally` — Single-pass `O(N)` offline PDF fake-redaction black-box overlay, `/ObjStm` + `/Info` + XMP metadata, incremental `%%EOF`, and `/AcroForm` leak auditor.
+  - `scan_invisible_unicode` — Zero-width, Bidi Trojan Source, and `U+E0000` Unicode Tag prompt-injection scanner & decoder.
+  - `open_cue_office_inspector` — Zero-argument entrypoint launching the interactive **Cue Office Inspector** MCP App (`ui://cue-office/inspector.html`).
+  - Open MIT/CC0 benchmark catalogs (`search_voice_agent_benchmarks`, `get_voice_benchmark_by_id`, `list_pdf_ooxml_fixtures`).
+- **6 Focused Agent Skills:** `ooxml-quality-gate`, `ooxml-leak-audit`, `ooxml-progressive-context`, `ooxml-semantic-diff`, `pdf-redaction-audit`, and `unicode-invisible-scanner`.
+- **Interactive SEP-1865 MCP App UI (`ui://cue-office/inspector.html`):** Zero external network requests (`default-src 'none'`), zero `innerHTML`, light/dark host-theme adaptive.
+
+## Installation
+
+```bash
+# Install directly from GitHub via Antigravity CLI
+agy plugin install https://github.com/Sophon-LLC/cue-office-antigravity
+
+# Validate plugin locally (strict mode)
+agy plugin validate --strict https://github.com/Sophon-LLC/cue-office-antigravity
+```
+
+## Hosted Remote Endpoint & Browser Tools
+
+- **Stateless Remote Streamable HTTP MCP (Cloudflare Workers, zero persistence):** `https://mcp.cueoffice.ai/mcp` ([SEP-1649 Server Card](https://mcp.cueoffice.ai/.well-known/mcp/server-card.json))
+- **Zero-Upload Browser OOXML Security, Quality Gate & L0–L3 Checker (15 locales):** https://cueoffice.ai/tools/ooxml-security-checker
+- **Zero-Upload Browser PDF Redaction Checker (15 locales):** https://cueoffice.ai/tools/pdf-redaction-checker
+- **Cue Office Desktop Suite & Agent Docs:** https://cueoffice.ai/docs/mcp
+
+## Privacy & Security
+
+- Runs strictly locally inside your Antigravity environment; zero document bytes are uploaded by the bundled local MCP server.
+- Enforces canonical symlink resolution, format extension allowlists, sensitive credential path blocking (`~/.ssh`, `~/.aws`, `.env*`, `*.pem`/`*.key`), and optional `SOPHON_MCP_ALLOWED_ROOTS` confinement.
+- Full policy: https://cueoffice.ai/privacy · Terms: https://cueoffice.ai/terms
