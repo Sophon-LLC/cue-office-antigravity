@@ -1,6 +1,6 @@
 {
   "name": "@sophon-llc/cue-office-antigravity",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "description": "Cue Office official MIT plugin for Google Antigravity — local zero-upload OOXML & PDF verification, lineage tracing, L0-L3 context/diff, and interactive SEP-1865 MCP App.",

@@ -9,6 +9,7 @@ import zlib from 'node:zlib';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVER_ENTRY = path.join(ROOT, 'scripts/sophon-mcp-server.mjs');
 const EXPECTED_SKILLS = [
+  'doc-pii-secret-scan',
   'ooxml-leak-audit',
   'ooxml-lineage-tracer',
   'ooxml-number-reconcile',
@@ -77,7 +78,7 @@ function makeTinyXlsxBase64() {
   return Buffer.concat([...locals, cd, eocd]).toString('base64');
 }
 
-test('plugin.json, package.json, mcp_config.json, and all 8 skills validate cleanly', () => {
+test('plugin.json, package.json, mcp_config.json, and all 9 skills validate cleanly', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
   const mcpCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'mcp_config.json'), 'utf8'));
@@ -94,6 +95,7 @@ test('plugin.json, package.json, mcp_config.json, and all 8 skills validate clea
   assert.equal(serverCfg.args[0], '${PLUGIN_ROOT}/scripts/sophon-mcp-server.mjs');
   assert.equal(serverCfg.tools.trace_ooxml_lineage.eager, true);
   assert.equal(serverCfg.tools.reconcile_ooxml_numbers.eager, true);
+  assert.equal(serverCfg.tools.scan_document_pii_and_secrets.eager, true);
   assert.equal(serverCfg.tools.verify_ooxml_quality.eager, true);
   assert.equal(serverCfg.tools.open_cue_office_inspector.eager, true);
 
@@ -111,7 +113,7 @@ test('plugin.json, package.json, mcp_config.json, and all 8 skills validate clea
   }
 });
 
-test('bundled local stdio MCP server serves v1.8.0 (12 read-only tools, 4 resources, 7 prompts, strict-CSP UI, live reconcile, trace & verify)', async () => {
+test('bundled local stdio MCP server serves v1.9.0 (13 read-only tools, 4 resources, 8 prompts, strict-CSP UI, live PII scan, reconcile, trace & verify)', async () => {
   const proc = spawn(process.execPath, [SERVER_ENTRY], { stdio: ['pipe', 'pipe', 'pipe'] });
   const responses = [];
   proc.stdout.setEncoding('utf8');
@@ -149,6 +151,12 @@ test('bundled local stdio MCP server serves v1.8.0 (12 read-only tools, 4 resour
       method: 'tools/call',
       params: { name: 'reconcile_ooxml_numbers', arguments: { source_base64: xlsxB64, target_base64: xlsxB64 } },
     },
+    {
+      jsonrpc: '2.0',
+      id: 8,
+      method: 'tools/call',
+      params: { name: 'scan_document_pii_and_secrets', arguments: { document_base64: xlsxB64 } },
+    },
   ];
   for (const r of requests) proc.stdin.write(JSON.stringify(r) + '\n');
   proc.stdin.end();
@@ -157,17 +165,18 @@ test('bundled local stdio MCP server serves v1.8.0 (12 read-only tools, 4 resour
   assert.equal(responses.length, requests.length);
   const byId = new Map(responses.map((r) => [r.id, r]));
 
-  assert.equal(byId.get(1).result.serverInfo.version, '1.8.0');
+  assert.equal(byId.get(1).result.serverInfo.version, '1.9.0');
   const tools = byId.get(2).result.tools;
-  assert.equal(tools.length, 12);
+  assert.equal(tools.length, 13);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false));
-  assert.equal(byId.get(3).result.prompts.length, 7);
+  assert.equal(byId.get(3).result.prompts.length, 8);
 
   const html = byId.get(4).result.contents[0].text;
   assert.equal(byId.get(4).result.contents[0].mimeType, 'text/html;profile=mcp-app');
   assert.ok(html.includes('Content-Security-Policy'));
   assert.ok(html.includes('Run Lineage Demo'));
   assert.ok(html.includes('Run Reconcile Demo'));
+  assert.ok(html.includes('Run PII Leak Demo'));
   assert.ok(!html.includes('innerHTML'));
   assert.ok(!/(?<!\.)\bFunction\b(?!\.prototype\b)/.test(html));
 
@@ -183,4 +192,9 @@ test('bundled local stdio MCP server serves v1.8.0 (12 read-only tools, 4 resour
   const reconcileOut = byId.get(7).result.structuredContent;
   assert.equal(reconcileOut.valid_ooxml_pair, true);
   assert.equal(reconcileOut.passed, true);
+
+  const piiOut = byId.get(8).result.structuredContent;
+  assert.equal(piiOut.valid_document, true);
+  assert.equal(piiOut.zero_echo_masked, true);
+  assert.equal(piiOut.risk_level, 'clean');
 });

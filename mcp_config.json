@@ -15,6 +15,9 @@
         "reconcile_ooxml_numbers": {
           "eager": true
         },
+        "scan_document_pii_and_secrets": {
+          "eager": true
+        },
         "audit_ooxml_locally": {
           "eager": true
         },
