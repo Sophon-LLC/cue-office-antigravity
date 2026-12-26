@@ -9,7 +9,7 @@ Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xls
 
 ## What's Included
 
-- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.10.0, 14 read-only tools + 4 resources + 9 prompts):**
+- **Bundled Zero-Dependency Local MCP Server (`sophon-mcp` v1.10.1, 14 read-only tools + 4 resources + 9 prompts):**
   - `verify_ooxml_quality` — Deterministic Excel formula-graph & deliverable quality gate (14 OASIS SARIF 2.1.0 rules `SOPHON-VERIFY-001..014`: circular reference DFS cycles, missing `<v>` caches, dangling sheet refs, R1C1 hardcoded-plug overrides, volatile functions, broken `<definedNames>` & redacted external workbook links, unresolved template placeholders, broken Word bookmarks & `REF`/`PAGEREF` fields with `<w:del>`/`<w:vanish>` fencing, duplicate quoted Defined Terms, heading skips, ragged tables, PPTX WCAG alt-text, `<10pt` micro-text, `>3` Latin font families, broken slide-jump links, and slide density).
   - `trace_ooxml_lineage` — Multi-hop deterministic OOXML Lineage & Impact Tracer (Excel cell & `<definedName>` upstream precedents, downstream impact blast radius & cross-sheet graph; Word defined terms, cross-references & footnotes/endnotes; PowerPoint slide-jump graph, accessibility & font hygiene).
   - `reconcile_ooxml_numbers` — Cross-document OOXML Numeric, Chart & KPI Reconciler (`SOPHON-RECONCILE-001..003`) reconciling currency figures, percentages, basis points, tables, and embedded `<c:chart>` series between a source model (`.xlsx`/`.docx`/`.pptx`) and a target executive deck or memo (`.pptx`/`.docx`/`.xlsx`) offline.

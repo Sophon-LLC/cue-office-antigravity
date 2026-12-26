@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "cue-office",
   "displayName": "Cue Office",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "Firewall against OOXML/PDF prompt injections & steganographic concealment, scan PII/secrets across visible & hidden layers, verify, reconcile cross-document numbers/charts, trace lineage, and semantically diff Word (.docx), Excel (.xlsx), PowerPoint (.pptx), and PDF files locally with zero uploads: zero-reinjection prompt-injection firewall, zero-echo PII scanner, 14-rule OOXML quality gate, cross-doc reconciler, lineage tracer, L0-L3 context/diff, outbound leak audit, PDF redaction checker, and an interactive Inspector UI.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
