@@ -11,6 +11,7 @@ const SERVER_ENTRY = path.join(ROOT, 'scripts/sophon-mcp-server.mjs');
 const EXPECTED_SKILLS = [
   'doc-pii-secret-scan',
   'doc-prompt-injection-guard',
+  'doc-safe-ingest',
   'ooxml-leak-audit',
   'ooxml-lineage-tracer',
   'ooxml-number-reconcile',
@@ -79,7 +80,7 @@ function makeTinyXlsxBase64() {
   return Buffer.concat([...locals, cd, eocd]).toString('base64');
 }
 
-test('plugin.json, package.json, mcp_config.json, and all 10 skills validate cleanly', () => {
+test('plugin.json, package.json, mcp_config.json, and all 11 skills validate cleanly', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
   const mcpCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'mcp_config.json'), 'utf8'));
@@ -98,6 +99,7 @@ test('plugin.json, package.json, mcp_config.json, and all 10 skills validate cle
   assert.equal(serverCfg.tools.reconcile_ooxml_numbers.eager, true);
   assert.equal(serverCfg.tools.scan_document_pii_and_secrets.eager, true);
   assert.equal(serverCfg.tools.scan_document_prompt_injection.eager, true);
+  assert.equal(serverCfg.tools.prepare_document_for_llm.eager, true);
   assert.equal(serverCfg.tools.verify_ooxml_quality.eager, true);
   assert.equal(serverCfg.tools.open_cue_office_inspector.eager, true);
 
@@ -115,7 +117,7 @@ test('plugin.json, package.json, mcp_config.json, and all 10 skills validate cle
   }
 });
 
-test('bundled local stdio MCP server serves v1.10.1 (14 read-only tools, 4 resources, 9 prompts, strict-CSP UI, live Injection firewall, PII scan, reconcile, trace & verify)', async () => {
+test('bundled local stdio MCP server serves v1.11.0 (15 read-only tools, 4 resources, 10 prompts, strict-CSP UI, live Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
   const proc = spawn(process.execPath, [SERVER_ENTRY], { stdio: ['pipe', 'pipe', 'pipe'] });
   const responses = [];
   proc.stdout.setEncoding('utf8');
@@ -165,6 +167,12 @@ test('bundled local stdio MCP server serves v1.10.1 (14 read-only tools, 4 resou
       method: 'tools/call',
       params: { name: 'scan_document_prompt_injection', arguments: { document_base64: xlsxB64 } },
     },
+    {
+      jsonrpc: '2.0',
+      id: 10,
+      method: 'tools/call',
+      params: { name: 'prepare_document_for_llm', arguments: { document_base64: xlsxB64, policy: 'rag_ingest' } },
+    },
   ];
   for (const r of requests) proc.stdin.write(JSON.stringify(r) + '\n');
   proc.stdin.end();
@@ -173,11 +181,11 @@ test('bundled local stdio MCP server serves v1.10.1 (14 read-only tools, 4 resou
   assert.equal(responses.length, requests.length);
   const byId = new Map(responses.map((r) => [r.id, r]));
 
-  assert.equal(byId.get(1).result.serverInfo.version, '1.10.1');
+  assert.equal(byId.get(1).result.serverInfo.version, '1.11.0');
   const tools = byId.get(2).result.tools;
-  assert.equal(tools.length, 14);
+  assert.equal(tools.length, 15);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false));
-  assert.equal(byId.get(3).result.prompts.length, 9);
+  assert.equal(byId.get(3).result.prompts.length, 10);
 
   const html = byId.get(4).result.contents[0].text;
   assert.equal(byId.get(4).result.contents[0].mimeType, 'text/html;profile=mcp-app');
@@ -186,6 +194,7 @@ test('bundled local stdio MCP server serves v1.10.1 (14 read-only tools, 4 resou
   assert.ok(html.includes('Run Reconcile Demo'));
   assert.ok(html.includes('Run PII Leak Demo'));
   assert.ok(html.includes('demo-injection'));
+  assert.ok(html.includes('demo-prepare'));
   assert.ok(!html.includes('innerHTML'));
   assert.ok(!/(?<!\.)\bFunction\b(?!\.prototype\b)/.test(html));
 
@@ -211,4 +220,11 @@ test('bundled local stdio MCP server serves v1.10.1 (14 read-only tools, 4 resou
   assert.equal(injOut.valid_document, true);
   assert.equal(injOut.defanged_output, true);
   assert.equal(injOut.risk_level, 'clean');
+
+  const prepOut = byId.get(10).result.structuredContent;
+  assert.equal(prepOut.valid_document, true);
+  assert.equal(prepOut.verdict, 'ALLOW_WITH_SANITIZATION');
+  assert.equal(prepOut.allowed_for_llm, true);
+  assert.equal(prepOut.trust_score, 100);
+  assert.ok(prepOut.quarantined_summary.hidden_layers_dropped >= 1);
 });

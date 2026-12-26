@@ -21,6 +21,9 @@
         "scan_document_prompt_injection": {
           "eager": true
         },
+        "prepare_document_for_llm": {
+          "eager": true
+        },
         "audit_ooxml_locally": {
           "eager": true
         },
