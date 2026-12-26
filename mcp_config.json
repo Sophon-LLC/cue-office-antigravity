@@ -18,6 +18,9 @@
         "scan_document_pii_and_secrets": {
           "eager": true
         },
+        "scan_document_prompt_injection": {
+          "eager": true
+        },
         "audit_ooxml_locally": {
           "eager": true
         },
