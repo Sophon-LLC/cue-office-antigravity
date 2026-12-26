@@ -131,7 +131,7 @@ test('plugin.json, package.json, mcp_config.json, and all 12 skills validate cle
   }
 });
 
-test('bundled local stdio MCP server serves v1.12.0 (16 read-only tools, 4 resources, 11 prompts, strict-CSP UI, live Redline audit, Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
+test('bundled local stdio MCP server serves v1.13.0 (16 read-only tools, 4 resources, 11 prompts, strict-CSP UI, live Redline audit, Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
   const proc = spawn(process.execPath, [SERVER_ENTRY], { stdio: ['pipe', 'pipe', 'pipe'] });
   const responses = [];
   proc.stdout.setEncoding('utf8');
@@ -201,7 +201,7 @@ test('bundled local stdio MCP server serves v1.12.0 (16 read-only tools, 4 resou
   assert.equal(responses.length, requests.length);
   const byId = new Map(responses.map((r) => [r.id, r]));
 
-  assert.equal(byId.get(1).result.serverInfo.version, '1.12.0');
+  assert.equal(byId.get(1).result.serverInfo.version, '1.13.0');
   const tools = byId.get(2).result.tools;
   assert.equal(tools.length, 16);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false));
