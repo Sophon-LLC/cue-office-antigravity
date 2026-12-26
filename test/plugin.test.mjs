@@ -11,6 +11,7 @@ const SERVER_ENTRY = path.join(ROOT, 'scripts/sophon-mcp-server.mjs');
 const EXPECTED_SKILLS = [
   'doc-pii-secret-scan',
   'doc-prompt-injection-guard',
+  'doc-redline-audit',
   'doc-safe-ingest',
   'ooxml-leak-audit',
   'ooxml-lineage-tracer',
@@ -21,6 +22,15 @@ const EXPECTED_SKILLS = [
   'pdf-redaction-audit',
   'unicode-invisible-scanner',
 ];
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i += 1) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
 
 function makeTinyXlsxBase64() {
   const parts = [
@@ -50,10 +60,12 @@ function makeTinyXlsxBase64() {
     const nb = Buffer.from(name, 'utf8');
     const raw = Buffer.from(data, 'utf8');
     const comp = zlib.deflateRawSync(raw);
+    const crc = crc32(raw);
     const lh = Buffer.alloc(30);
     lh.writeUInt32LE(0x04034b50, 0);
     lh.writeUInt16LE(20, 4);
     lh.writeUInt16LE(8, 8);
+    lh.writeUInt32LE(crc, 14);
     lh.writeUInt32LE(comp.length, 18);
     lh.writeUInt32LE(raw.length, 22);
     lh.writeUInt16LE(nb.length, 26);
@@ -63,6 +75,7 @@ function makeTinyXlsxBase64() {
     ch.writeUInt16LE(20, 4);
     ch.writeUInt16LE(20, 6);
     ch.writeUInt16LE(8, 10);
+    ch.writeUInt32LE(crc, 16);
     ch.writeUInt32LE(comp.length, 20);
     ch.writeUInt32LE(raw.length, 24);
     ch.writeUInt16LE(nb.length, 28);
@@ -80,7 +93,7 @@ function makeTinyXlsxBase64() {
   return Buffer.concat([...locals, cd, eocd]).toString('base64');
 }
 
-test('plugin.json, package.json, mcp_config.json, and all 11 skills validate cleanly', () => {
+test('plugin.json, package.json, mcp_config.json, and all 12 skills validate cleanly', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
   const mcpCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'mcp_config.json'), 'utf8'));
@@ -100,6 +113,7 @@ test('plugin.json, package.json, mcp_config.json, and all 11 skills validate cle
   assert.equal(serverCfg.tools.scan_document_pii_and_secrets.eager, true);
   assert.equal(serverCfg.tools.scan_document_prompt_injection.eager, true);
   assert.equal(serverCfg.tools.prepare_document_for_llm.eager, true);
+  assert.equal(serverCfg.tools.audit_document_revisions_and_comments.eager, true);
   assert.equal(serverCfg.tools.verify_ooxml_quality.eager, true);
   assert.equal(serverCfg.tools.open_cue_office_inspector.eager, true);
 
@@ -117,7 +131,7 @@ test('plugin.json, package.json, mcp_config.json, and all 11 skills validate cle
   }
 });
 
-test('bundled local stdio MCP server serves v1.11.0 (15 read-only tools, 4 resources, 10 prompts, strict-CSP UI, live Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
+test('bundled local stdio MCP server serves v1.12.0 (16 read-only tools, 4 resources, 11 prompts, strict-CSP UI, live Redline audit, Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
   const proc = spawn(process.execPath, [SERVER_ENTRY], { stdio: ['pipe', 'pipe', 'pipe'] });
   const responses = [];
   proc.stdout.setEncoding('utf8');
@@ -173,6 +187,12 @@ test('bundled local stdio MCP server serves v1.11.0 (15 read-only tools, 4 resou
       method: 'tools/call',
       params: { name: 'prepare_document_for_llm', arguments: { document_base64: xlsxB64, policy: 'rag_ingest' } },
     },
+    {
+      jsonrpc: '2.0',
+      id: 11,
+      method: 'tools/call',
+      params: { name: 'audit_document_revisions_and_comments', arguments: { document_base64: xlsxB64 } },
+    },
   ];
   for (const r of requests) proc.stdin.write(JSON.stringify(r) + '\n');
   proc.stdin.end();
@@ -181,11 +201,11 @@ test('bundled local stdio MCP server serves v1.11.0 (15 read-only tools, 4 resou
   assert.equal(responses.length, requests.length);
   const byId = new Map(responses.map((r) => [r.id, r]));
 
-  assert.equal(byId.get(1).result.serverInfo.version, '1.11.0');
+  assert.equal(byId.get(1).result.serverInfo.version, '1.12.0');
   const tools = byId.get(2).result.tools;
-  assert.equal(tools.length, 15);
+  assert.equal(tools.length, 16);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false));
-  assert.equal(byId.get(3).result.prompts.length, 10);
+  assert.equal(byId.get(3).result.prompts.length, 11);
 
   const html = byId.get(4).result.contents[0].text;
   assert.equal(byId.get(4).result.contents[0].mimeType, 'text/html;profile=mcp-app');
@@ -195,6 +215,7 @@ test('bundled local stdio MCP server serves v1.11.0 (15 read-only tools, 4 resou
   assert.ok(html.includes('Run PII Leak Demo'));
   assert.ok(html.includes('demo-injection'));
   assert.ok(html.includes('demo-prepare'));
+  assert.ok(html.includes('demo-redline'));
   assert.ok(!html.includes('innerHTML'));
   assert.ok(!/(?<!\.)\bFunction\b(?!\.prototype\b)/.test(html));
 
@@ -227,4 +248,10 @@ test('bundled local stdio MCP server serves v1.11.0 (15 read-only tools, 4 resou
   assert.equal(prepOut.allowed_for_llm, true);
   assert.equal(prepOut.trust_score, 100);
   assert.ok(prepOut.quarantined_summary.hidden_layers_dropped >= 1);
+
+  const redlineOut = byId.get(11).result.structuredContent;
+  assert.equal(redlineOut.valid_document, true);
+  assert.equal(redlineOut.verdict, 'NO_REVIEW_ARTIFACTS_DETECTED');
+  assert.equal(redlineOut.review_hygiene_score, 100);
+  assert.equal(redlineOut.manual_review_required, true);
 });

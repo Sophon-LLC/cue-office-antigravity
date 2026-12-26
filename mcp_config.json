@@ -24,6 +24,9 @@
         "prepare_document_for_llm": {
           "eager": true
         },
+        "audit_document_revisions_and_comments": {
+          "eager": true
+        },
         "audit_ooxml_locally": {
           "eager": true
         },
