@@ -41,6 +41,9 @@
         },
         "open_cue_office_inspector": {
           "eager": true
+        },
+        "sanitize_ooxml_for_sharing": {
+          "eager": true
         }
       }
     }

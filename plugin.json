@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "cue-office",
   "displayName": "Cue Office",
-  "version": "1.13.0",
-  "description": "Document Redline, Track-Changes & Review-Comment Auditor (audit_document_revisions_and_comments), Safe LLM Document Ingestion & Unified Pre-Flight Firewall (prepare_document_for_llm), OOXML/PDF prompt-injection firewall, layer-aware PII/secret scanner, 14-rule OOXML quality gate, cross-document numeric/chart reconciler, lineage tracer, L0-L3 context/diff, outbound leak audit, PDF redaction checker, and an interactive 10-demo Inspector UI — 100% local with zero uploads.",
+  "version": "1.14.0",
+  "description": "Copy-Only Deterministic OOXML Safe Sanitizer (sanitize_ooxml_for_sharing), Document Redline & Comment Auditor (audit_document_revisions_and_comments), Safe LLM Document Ingestion & Unified Pre-Flight Firewall (prepare_document_for_llm), OOXML/PDF prompt-injection firewall, layer-aware PII/secret scanner, 14-rule OOXML quality gate, cross-document numeric/chart reconciler, lineage tracer, L0-L3 context/diff, outbound leak audit, PDF redaction checker, and an interactive 11-demo Inspector UI — 100% local with zero uploads.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Audit this Excel workbook, Word contract, or PDF locally for hidden leaks, macros, tracked deletions, fake redactions, and formula errors before I share it",

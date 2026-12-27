@@ -18,6 +18,7 @@ const EXPECTED_SKILLS = [
   'ooxml-number-reconcile',
   'ooxml-progressive-context',
   'ooxml-quality-gate',
+  'ooxml-safe-sanitize',
   'ooxml-semantic-diff',
   'pdf-redaction-audit',
   'unicode-invisible-scanner',
@@ -93,7 +94,7 @@ function makeTinyXlsxBase64() {
   return Buffer.concat([...locals, cd, eocd]).toString('base64');
 }
 
-test('plugin.json, package.json, mcp_config.json, and all 12 skills validate cleanly', () => {
+test('plugin.json, package.json, mcp_config.json, and all 13 skills validate cleanly', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
   const mcpCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'mcp_config.json'), 'utf8'));
@@ -114,6 +115,7 @@ test('plugin.json, package.json, mcp_config.json, and all 12 skills validate cle
   assert.equal(serverCfg.tools.scan_document_prompt_injection.eager, true);
   assert.equal(serverCfg.tools.prepare_document_for_llm.eager, true);
   assert.equal(serverCfg.tools.audit_document_revisions_and_comments.eager, true);
+  assert.equal(serverCfg.tools.sanitize_ooxml_for_sharing.eager, true);
   assert.equal(serverCfg.tools.verify_ooxml_quality.eager, true);
   assert.equal(serverCfg.tools.open_cue_office_inspector.eager, true);
 
@@ -131,7 +133,7 @@ test('plugin.json, package.json, mcp_config.json, and all 12 skills validate cle
   }
 });
 
-test('bundled local stdio MCP server serves v1.13.0 (16 read-only tools, 4 resources, 11 prompts, strict-CSP UI, live Redline audit, Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
+test('bundled local stdio MCP server serves v1.14.0 (17 read-only tools, 4 resources, 12 prompts, strict-CSP UI, live Redline audit, Safe LLM Prep, Injection firewall, PII scan, reconcile, trace & verify)', async () => {
   const proc = spawn(process.execPath, [SERVER_ENTRY], { stdio: ['pipe', 'pipe', 'pipe'] });
   const responses = [];
   proc.stdout.setEncoding('utf8');
@@ -193,6 +195,12 @@ test('bundled local stdio MCP server serves v1.13.0 (16 read-only tools, 4 resou
       method: 'tools/call',
       params: { name: 'audit_document_revisions_and_comments', arguments: { document_base64: xlsxB64 } },
     },
+    {
+      jsonrpc: '2.0',
+      id: 12,
+      method: 'tools/call',
+      params: { name: 'sanitize_ooxml_for_sharing', arguments: { ooxml_base64: xlsxB64, preset: 'external_share', dry_run: true } },
+    },
   ];
   for (const r of requests) proc.stdin.write(JSON.stringify(r) + '\n');
   proc.stdin.end();
@@ -201,11 +209,11 @@ test('bundled local stdio MCP server serves v1.13.0 (16 read-only tools, 4 resou
   assert.equal(responses.length, requests.length);
   const byId = new Map(responses.map((r) => [r.id, r]));
 
-  assert.equal(byId.get(1).result.serverInfo.version, '1.13.0');
+  assert.equal(byId.get(1).result.serverInfo.version, '1.14.0');
   const tools = byId.get(2).result.tools;
-  assert.equal(tools.length, 16);
+  assert.equal(tools.length, 17);
   assert.ok(tools.every((t) => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false));
-  assert.equal(byId.get(3).result.prompts.length, 11);
+  assert.equal(byId.get(3).result.prompts.length, 12);
 
   const html = byId.get(4).result.contents[0].text;
   assert.equal(byId.get(4).result.contents[0].mimeType, 'text/html;profile=mcp-app');
@@ -216,6 +224,7 @@ test('bundled local stdio MCP server serves v1.13.0 (16 read-only tools, 4 resou
   assert.ok(html.includes('demo-injection'));
   assert.ok(html.includes('demo-prepare'));
   assert.ok(html.includes('demo-redline'));
+  assert.ok(html.includes('demo-sanitize'));
   assert.ok(!html.includes('innerHTML'));
   assert.ok(!/(?<!\.)\bFunction\b(?!\.prototype\b)/.test(html));
 
@@ -254,4 +263,9 @@ test('bundled local stdio MCP server serves v1.13.0 (16 read-only tools, 4 resou
   assert.equal(redlineOut.verdict, 'NO_REVIEW_ARTIFACTS_DETECTED');
   assert.equal(redlineOut.review_hygiene_score, 100);
   assert.equal(redlineOut.manual_review_required, true);
+
+  const sanOut = byId.get(12).result.structuredContent;
+  assert.equal(sanOut.ok, true);
+  assert.equal(sanOut.engine_version, '1.12.0');
+  assert.equal(sanOut.before_vs_after.verified_clean, true);
 });
