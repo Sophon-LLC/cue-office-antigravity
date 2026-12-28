@@ -31,10 +31,12 @@ Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xls
 ## Installation
 
 ```bash
-# Install directly from GitHub via Antigravity CLI
-agy plugin install https://github.com/Sophon-LLC/cue-office-antigravity
+# Clone locally and install via Antigravity CLI
+git clone --depth 1 https://github.com/Sophon-LLC/cue-office-antigravity.git /tmp/cue-office-antigravity
+agy plugin install /tmp/cue-office-antigravity
+rm -rf /tmp/cue-office-antigravity
 
-# Validate plugin locally (strict mode)
+# Validate plugin directly from GitHub (strict mode: 0 errors, 0 warnings)
 agy plugin validate --strict https://github.com/Sophon-LLC/cue-office-antigravity
 ```
 
