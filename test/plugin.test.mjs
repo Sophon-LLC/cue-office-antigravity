@@ -102,6 +102,10 @@ test('plugin.json, package.json, mcp_config.json, and all 13 skills validate cle
   assert.equal(plugin.name, 'cue-office');
   assert.equal(plugin.version, pkg.version);
   assert.equal(plugin.license, 'MIT');
+  assert.ok(plugin.description.length <= 220, `plugin.json description should stay <=220 chars for marketplace cards (got ${plugin.description.length})`);
+  for (const term of ['word', '.docx', 'excel', '.xlsx', 'powerpoint', '.pptx', 'pdf', 'spreadsheet', 'redline', 'redaction', 'sanitize']) {
+    assert.ok(plugin.description.toLowerCase().includes(term), `plugin.json description missing marketplace search term: ${term}`);
+  }
   assert.ok(fs.existsSync(path.join(ROOT, plugin.logo)), 'plugin logo asset must exist');
   assert.equal(plugin.suggestedPrompts.length, 3);
 
