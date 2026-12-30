@@ -45,11 +45,11 @@ agy plugin validate --strict https://github.com/Sophon-LLC/cue-office-antigravit
 - **Stateless Remote Streamable HTTP MCP (Cloudflare Workers, zero persistence):** `https://mcp.cueoffice.ai/mcp?toolset=core` *(recommended Core profile, 8 flagship tools)* · `https://mcp.cueoffice.ai/mcp` *(full 17 tools)* ([SEP-1649 Server Card](https://mcp.cueoffice.ai/.well-known/mcp/server-card.json))
 - **Zero-Upload Browser Security Tools Hub (15 locales, CSP `connect-src 'none'`):** https://cueoffice.ai/tools ([OOXML Security Checker](https://cueoffice.ai/tools/ooxml-security-checker) · [PDF Redaction Checker](https://cueoffice.ai/tools/pdf-redaction-checker))
 - **Security Architecture & Real-World Benchmark Evidence:** https://cueoffice.ai/docs/security (Markdown: https://cueoffice.ai/docs/security.md)
-- **Cue Office Desktop Suite & Agent Docs:** https://cueoffice.ai/docs/mcp
+- **Cue Office Desktop Suite, Plans & Agent Docs:** https://cueoffice.ai/docs/mcp · [Cue Office Pro & Team Pricing](https://cueoffice.ai/pricing)
 
 ## Privacy & Security
 
 - Runs strictly locally inside your Antigravity environment; zero document bytes are uploaded by the bundled local MCP server.
 - Enforces canonical symlink resolution, format extension allowlists, sensitive credential path blocking (`~/.ssh`, `~/.aws`, `.env*`, `*.pem`/`*.key`), and optional `SOPHON_MCP_ALLOWED_ROOTS` confinement.
-- Full policy: https://cueoffice.ai/privacy · Terms: https://cueoffice.ai/terms · Security Architecture: https://cueoffice.ai/docs/security
+- Full policy: https://cueoffice.ai/privacy · Terms: https://cueoffice.ai/terms · Security Architecture: https://cueoffice.ai/docs/security · RFC 9116 `security.txt`: https://cueoffice.ai/.well-known/security.txt · https://mcp.cueoffice.ai/.well-known/security.txt
 - Companion Desktop Voice Workspace (**Cue by Sophon**): [https://heycue.io/](https://heycue.io/) · [Google DeepMind Gemmaverse Case Study (May 2026 — 7 months before OpenAI Skydive Dec 2026)](https://deepmind.google/models/gemma/gemmaverse/cue-ai/) · [Cue vs OpenAI Skydive](https://heycue.io/vs-openai-skydive)
