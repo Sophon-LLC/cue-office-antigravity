@@ -3,7 +3,7 @@
 [![CI](https://github.com/Sophon-LLC/cue-office-antigravity/actions/workflows/ci.yml/badge.svg)](https://github.com/Sophon-LLC/cue-office-antigravity/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Official MIT plugin by [Sophon LLC](https://sophoninc.com/) ([Cue Office](https://cueoffice.ai/)) for **Google Antigravity** (App, CLI, and IDE).
+MIT plugin built by [Sophon LLC](https://sophoninc.com/) ([Cue Office](https://cueoffice.ai/)) for **Google Antigravity** (App, CLI, and IDE).
 
 Inspect, audit, verify, and semantically diff **Word (`.docx`)**, **Excel (`.xlsx`)**, **PowerPoint (`.pptx`)**, and **PDF (`.pdf`)** files **100% locally with zero uploads**, complete with a native **SEP-1865 MCP App** interactive inspector UI in chat, the side pane, and the left sidebar.
 
@@ -51,5 +51,4 @@ agy plugin validate --strict https://github.com/Sophon-LLC/cue-office-antigravit
 
 - Runs strictly locally inside your Antigravity environment; zero document bytes are uploaded by the bundled local MCP server.
 - Enforces canonical symlink resolution, format extension allowlists, sensitive credential path blocking (`~/.ssh`, `~/.aws`, `.env*`, `*.pem`/`*.key`), and optional `SOPHON_MCP_ALLOWED_ROOTS` confinement.
-- Full policy: https://cueoffice.ai/privacy · Terms: https://cueoffice.ai/terms · Security Architecture: https://cueoffice.ai/docs/security · RFC 9116 `security.txt`: https://cueoffice.ai/.well-known/security.txt · https://mcp.cueoffice.ai/.well-known/security.txt
-- Companion Desktop Voice Workspace (**Cue by Sophon**): [https://heycue.io/](https://heycue.io/) · [Google DeepMind Gemmaverse Case Study (May 2026 — 7 months before OpenAI Skydive Dec 2026)](https://deepmind.google/models/gemma/gemmaverse/cue-ai/) · [Cue vs OpenAI Skydive](https://heycue.io/vs-openai-skydive)
+- Full policy: https://cueoffice.ai/privacy · Terms: https://cueoffice.ai/terms · Security disclosure: `feedback@sophoninc.com` · RFC 9116 `security.txt`: https://cueoffice.ai/.well-known/security.txt · https://mcp.cueoffice.ai/.well-known/security.txt
